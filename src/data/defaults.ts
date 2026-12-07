@@ -1,0 +1,82 @@
+import type { LearningTopic, PlanActivity, TestDefinition } from '../types'
+import { newId } from '../lib/id'
+
+const item = (
+  day: number,
+  category: PlanActivity['category'],
+  title: string,
+  details?: string,
+  time?: string,
+  location?: string,
+): PlanActivity => ({
+  id: newId(),
+  day,
+  category,
+  title,
+  details,
+  time,
+  location,
+})
+
+export const winterActivities: PlanActivity[] = [
+  item(0, 'organized', 'Golf', undefined, '17:30–20:30'),
+  item(0, 'practice', 'Finn på ting på Bjaavann', undefined, '19:00–20:30', 'Bjaavann'),
+  item(0, 'strength', 'Kraftfølelse, release og medisinball', '10 min kraftfølelse · 10 min release · medisinballøvelser'),
+  item(1, 'morning', 'Medisinball'),
+  item(1, 'practice', 'Sim / teknikk / speed / lek', 'mer.Golf eller Bjaavann Sim · maks 3 timer · teknikk, speed og 20 min lek', '13:00–16:00'),
+  item(1, 'strength', 'Styrketrening med medisinball'),
+  item(2, 'organized', 'Fotball', undefined, '17:30–19:00', 'Fotballbane'),
+  item(2, 'practice', 'Ballbane, putting, chipping og garasjeteknikk', '30 min putting · 30–60 min chipping · 30 min teknikk i garasje · 20 min lek · Future Camp-øvelser'),
+  item(2, 'strength', 'Kraft, release, spenst og kroppsstyrke', '10 min kraftfølelse · 10 min release · 15 min spenst · 15 min kroppsstyrke · 15 min medisinball'),
+  item(3, 'organized', 'Fotball', undefined, '17:30–19:00', 'Fotballbane'),
+  item(3, 'morning', 'Spenst'),
+  item(3, 'practice', 'Sim, putting, garasjeteknikk og lek', 'mer.Golf eller Bjaavann Sim · 10 min putting · 30 min teknikk i garasje · 20 min lek'),
+  item(3, 'strength', 'Kraft, release og kjerne', '10 min kraftfølelse · 10 min release · 15 min kjerne'),
+  item(4, 'organized', 'Fotball', undefined, '16:00–17:30', 'Fotballbane'),
+  item(4, 'practice', 'Sim, putting og garasjeteknikk', 'mer.Golf eller Bjaavann Sim · 10 min putting · 30 min teknikk i garasje'),
+  item(4, 'strength', 'Kraftfølelse og release', '10 min kraftfølelse · 10 min release'),
+  item(5, 'practice', 'Egentrening og speed', 'Hjemme (KGK hall) 1–3 timer, mer.Golf, Bjaavann eller annet etter hva som passer · speed · 20 min lek'),
+  item(5, 'strength', 'Spenst, kroppsstyrke og medisinball', '15 min spenst · 15 min kroppsstyrke · 15 min medisinball'),
+  item(6, 'practice', 'Sim og lek', 'mer.Golf eller Bjaavann Sim · 20 min lek'),
+]
+
+const field = (id: string, label: string, unit: string, direction: TestDefinition['fields'][number]['direction'] = 'lower') => ({
+  id,
+  label,
+  unit,
+  direction,
+})
+
+export const testDefinitions: TestDefinition[] = [
+  { id: 'putt-eight-in-a-row', category: 'Putting', name: "8 × 1-meter på rad rundt hullet", fields: [field('attempts', 'Antall forsøk', 'forsøk')] },
+  { id: 'putt-18-from-3m', category: 'Putting', name: '18 hull fra 3 meter', fields: [field('strokes', 'Antall slag', 'slag')] },
+  { id: 'putt-9-from-5m', category: 'Putting', name: '9 hull fra 5 meter', fields: [field('strokes', 'Antall slag', 'slag')] },
+  { id: 'putting-speed', category: 'Putting', name: 'Speed test putting', fields: [field('8m', '8 meter', 'm'), field('10m', '10 meter', 'm'), field('12m', '12 meter', 'm'), field('14m', '14 meter', 'm'), field('total', 'Total avstand', 'm')] },
+  { id: 'coin-drill', category: 'Putting', name: 'Coin Drill', fields: [field('4m', '4 meter', 'min'), field('6m', '6 meter', 'min')] },
+  { id: 'chip-putt', category: 'Chip & Putt', name: 'Chip & Putt (slag fra par)', fields: [field('easy', '6 lette', 'slag fra par'), field('medium', '6 medium', 'slag fra par'), field('hard', '6 vanskelige', 'slag fra par')] },
+  { id: 'wedges-10-balls', category: 'Wedge / Range', name: 'Wedger · 10 baller', fields: [field('50m', '50 meter · snitt fra hull', 'm'), field('60m', '60 meter · snitt fra hull', 'm'), field('70m', '70 meter · snitt fra hull', 'm')] },
+  { id: 'wedge-carry', category: 'Wedge / Range', name: 'Wedge carry', fields: [field('50m', '50 m carry · snitt fra hull', 'm'), field('70m', '70 m carry · snitt fra hull', 'm'), field('90m', '90 m carry · snitt fra hull', 'm')] },
+  { id: 'range-50m', category: 'Wedge / Range', name: '50 meter · carry-skilt', fields: [field('attempts', 'Antall forsøk', 'forsøk')] },
+  { id: 'range-100m', category: 'Wedge / Range', name: '100 meter · 20 baller', fields: [field('average', 'Gjennomsnitt avstand', 'm', 'higher')] },
+  { id: 'range-driver', category: 'Wedge / Range', name: 'Driver · 30 baller', fields: [field('average', 'Gjennomsnitt avstand', 'm', 'higher')] },
+  { id: 'physical-jump', category: 'Fysisk', name: 'Spenst · stående lengdehopp', fields: [field('distance', 'Lengde', 'cm', 'higher')] },
+  { id: 'physical-medball', category: 'Fysisk', name: 'Medisinballkast', fields: [field('distance', 'Kastelengde', 'm', 'higher')] },
+]
+
+export const learningDefaults: LearningTopic[] = [
+  { id: 'golf-rules', category: 'Golfteori', title: 'Regler på banen', description: 'Bli trygg på de vanligste reglene og hvordan du finner riktig fremgangsmåte.', completed: false },
+  { id: 'course-management', category: 'Spilleforståelse', title: 'Course management', description: 'Velg mål og kølle ut fra risiko, vind og hvor du ønsker neste slag.', completed: false },
+  { id: 'equipment', category: 'Utstyr', title: 'Kølletilpasning og utstyr', description: 'Noter hva som fungerer for køller, grep, ball og oppvarming.', completed: false },
+  { id: 'mental-routine', category: 'Mentalt', title: 'Rutine før slaget', description: 'Lag en enkel rutine for fokus, valg av slag og ro etter slaget.', completed: false },
+  { id: 'future-camp', category: 'Øvelsesbank', title: 'Future Camp-øvelser', description: 'Samle øvelser og skriv ned hva du vil trene på neste gang.', completed: false },
+  { id: 'power-feel', category: 'Øvelsesbank', title: 'Kraftfølelse', description: '10 minutter med øvelser for å kjenne kraft og bevegelse.', completed: false },
+  { id: 'release', category: 'Øvelsesbank', title: 'Release', description: '10 minutter med release-øvelser med kontrollert tempo.', completed: false },
+  { id: 'play', category: 'Øvelsesbank', title: '20 min lek', description: 'Lek med mål, køller og slag. Hold det gøy og utforskende.', completed: false },
+]
+
+export const categoryLabels: Record<PlanActivity['category'], string> = {
+  organized: 'Organisert trening',
+  morning: 'Morgen',
+  practice: 'Bane / Sim / Hall / egentrening',
+  strength: 'Styrke / fysisk',
+}
