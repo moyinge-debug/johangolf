@@ -26,6 +26,7 @@ export function TestsPage() {
   const [editingTest, setEditingTest] = useState<TestDefinition | 'new' | null>(null)
   const [selected, setSelected] = useState('')
   const [selectedField, setSelectedField] = useState('')
+  const [expandedTestId, setExpandedTestId] = useState<string | null>(null)
   const tests = useLiveQuery(() => db.tests.toArray(), [])
   const results = useLiveQuery(() => db.testResults.toArray(), [])
 
@@ -48,8 +49,8 @@ export function TestsPage() {
     const formData = new FormData(event.currentTarget)
     const values: Record<string, number> = {}
     for (const field of resultTest.fields) {
-      const value = Number(formData.get(field.id))
-      if (!Number.isFinite(value)) return
+      const value = parseResultValue(formData.get(field.id))
+      if (value === undefined) return
       values[field.id] = value
     }
     await db.testResults.add({
@@ -70,8 +71,8 @@ export function TestsPage() {
     const formData = new FormData(event.currentTarget)
     const values: Record<string, number> = {}
     for (const field of test.fields) {
-      const value = Number(formData.get(field.id))
-      if (!Number.isFinite(value)) return
+      const value = parseResultValue(formData.get(field.id))
+      if (value === undefined) return
       values[field.id] = value
     }
     await db.testResults.update(editingResult.id, {
@@ -100,6 +101,8 @@ export function TestsPage() {
       await db.tests.delete(test.id)
       await db.testResults.where('testId').equals(test.id).delete()
     })
+    if (expandedTestId === test.id) setExpandedTestId(null)
+    if (selected === test.id) setSelected('')
     setEditingTest(null)
   }
 
@@ -168,33 +171,6 @@ export function TestsPage() {
         </div>
       </div>
 
-      {currentTest && (
-        <section className="panel result-history">
-          <div className="panel-heading">
-            <div className="panel-title"><Trophy size={18} /><h2>Registrerte resultater · {currentTest.name}</h2></div>
-          </div>
-          {results?.filter((result) => result.testId === currentTest.id).length ? (
-            <div className="result-history-list">
-              {results?.filter((result) => result.testId === currentTest.id)
-                .sort((a, b) => b.date.localeCompare(a.date))
-                .map((result) => (
-                  <div className="result-history-row" key={result.id}>
-                    <div>
-                      <strong>{formatDate(result.date)}</strong>
-                      <span>{currentTest.fields.map((field) => `${result.values[field.id] ?? '–'} ${field.unit}`).join(' / ')}</span>
-                      {result.notes && <small>{result.notes}</small>}
-                    </div>
-                    <div className="result-history-actions">
-                      <button className="text-button" onClick={() => setEditingResult(result)}>Rediger</button>
-                      <button className="text-button danger-text" onClick={() => void removeResult(result)}>Slett</button>
-                    </div>
-                  </div>
-                ))}
-            </div>
-          ) : <EmptyState>Ingen registrerte resultater for denne testen.</EmptyState>}
-        </section>
-      )}
-
       <div className="section-title-row">
         <div><h2>Testbibliotek</h2><p className="muted">Velg en test for å registrere resultat.</p></div>
       </div>
@@ -207,7 +183,9 @@ export function TestsPage() {
               <h3>{category}</h3>
               <div className="test-list">
                 {categoryTests.map((test) => {
-                  const latest = results?.filter((result) => result.testId === test.id).sort((a, b) => b.date.localeCompare(a.date))[0]
+                  const testResults = (results ?? []).filter((result) => result.testId === test.id)
+                  const latest = testResults.slice().sort((a, b) => b.date.localeCompare(a.date))[0]
+                  const historyIsOpen = expandedTestId === test.id
                   return (
                     <article className="test-card" key={test.id}>
                       <div className="test-card-title">
@@ -215,14 +193,51 @@ export function TestsPage() {
                           <strong>{test.name}</strong>
                           {test.description && <small>{test.description}</small>}
                         </div>
-                        <button className="text-button" onClick={() => setEditingTest(test)}>Rediger</button>
+                        <div className="test-card-actions">
+                          <button className="text-button" onClick={() => setEditingTest(test)}>Rediger test</button>
+                          <button className="text-button danger-text" onClick={() => void removeTest(test)}>Slett test</button>
+                        </div>
                       </div>
                       <div className="test-card-bottom">
                         <span className="latest-result">
                           {latest ? <>Sist · {formatDate(latest.date)} · {test.fields.map((field) => `${latest.values[field.id] ?? '–'} ${field.unit}`).join(' / ')}</> : 'Ingen resultater ennå'}
                         </span>
-                        <button className="button button-small button-outline" onClick={() => setResultTest(test)}><Plus size={14} /> Registrer</button>
+                        <div className="test-card-actions">
+                          <button
+                            className="text-button"
+                            aria-expanded={historyIsOpen}
+                            onClick={() => {
+                              setSelected(test.id)
+                              setSelectedField('')
+                              setExpandedTestId(historyIsOpen ? null : test.id)
+                            }}
+                          >
+                            {historyIsOpen ? 'Skjul historikk' : `Historikk (${testResults.length})`}
+                          </button>
+                          <button className="button button-small button-outline" onClick={() => setResultTest(test)}><Plus size={14} /> Registrer</button>
+                        </div>
                       </div>
+                      {historyIsOpen && (
+                        <div className="result-history-list">
+                          {testResults.length ? testResults
+                            .slice()
+                            .sort((a, b) => b.date.localeCompare(a.date))
+                            .map((result) => (
+                              <div className="result-history-row" key={result.id}>
+                                <div>
+                                  <strong>{formatDate(result.date)}</strong>
+                                  <span>{test.fields.map((field) => `${result.values[field.id] ?? '–'} ${field.unit}`).join(' / ')}</span>
+                                  {result.notes && <small>{result.notes}</small>}
+                                </div>
+                                <div className="result-history-actions">
+                                  <button className="text-button" onClick={() => setEditingResult(result)}>Rediger</button>
+                                  <button className="text-button danger-text" onClick={() => void removeResult(result)}>Slett</button>
+                                </div>
+                              </div>
+                            ))
+                            : <p className="result-history-empty">Ingen historiske resultater ennå.</p>}
+                        </div>
+                      )}
                     </article>
                   )
                 })}
@@ -286,13 +301,43 @@ function ResultModal({
         <Field label="Dato" className="field-full"><input name="date" type="date" required defaultValue={result?.date ?? dateKey(new Date())} /></Field>
         {test.fields.map((field) => (
           <Field key={field.id} label={`${field.label} (${field.unit})`}>
-            <input name={field.id} type="number" step="any" required inputMode="decimal" defaultValue={result?.values[field.id] ?? ''} />
+            <SignedNumberInput name={field.id} defaultValue={result?.values[field.id]} />
           </Field>
         ))}
         <Field label="Notater" className="field-full"><textarea name="notes" rows={2} placeholder="Hvordan gikk testen?" defaultValue={result?.notes ?? ''} /></Field>
       </div>
     </Modal>
   )
+}
+
+function SignedNumberInput({ name, defaultValue }: { name: string; defaultValue?: number }) {
+  const [value, setValue] = useState(defaultValue === undefined ? '' : String(defaultValue))
+
+  function toggleSign() {
+    setValue((current) => current.startsWith('-') ? current.slice(1) : `-${current}`)
+  }
+
+  return (
+    <div className="signed-number-input">
+      <input
+        name={name}
+        type="text"
+        inputMode="decimal"
+        pattern="[-+]?(\\d+([,.]\\d*)?|[,.]\\d+)"
+        required
+        value={value}
+        onChange={(event) => setValue(event.target.value)}
+      />
+      <button type="button" className="button button-outline" aria-label="Bytt fortegn" onClick={toggleSign}>+/-</button>
+    </div>
+  )
+}
+
+function parseResultValue(value: FormDataEntryValue | null) {
+  const normalized = String(value ?? '').trim().replace(',', '.')
+  if (!normalized) return undefined
+  const parsed = Number(normalized)
+  return Number.isFinite(parsed) ? parsed : undefined
 }
 
 function TestEditor({

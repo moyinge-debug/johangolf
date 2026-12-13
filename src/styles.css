@@ -216,6 +216,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .test-card { min-width: 0; padding: 13px 15px; border: 1px solid #e8ece6; border-radius: 10px; background: #fff; }
 .test-card-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .test-card-title > div { min-width: 0; display: grid; gap: 4px; }
+.test-card-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex: 0 0 auto; }
 .test-card-title strong { color: #394a3e; font-size: 11px; font-weight: 670; }
 .test-card-title small { color: #8d968d; font-size: 9px; line-height: 1.4; }
 .test-card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #f0f2ee; }
@@ -280,6 +281,9 @@ td strong { color: #34483a; }
 .field { min-width: 0; display: grid; gap: 6px; color: #657168; font-size: 10px; font-weight: 600; }
 .field-full { grid-column: 1 / -1; }
 .field input, .field select, .field textarea, .topic-notes textarea { width: 100%; min-height: 37px; padding: 8px 10px; border: 1px solid #e1e7df; border-radius: 7px; outline: 0; color: #37473b; background: #fff; font-size: 11px; font-weight: 450; }
+.signed-number-input { display: flex; gap: 7px; }
+.signed-number-input input { min-width: 0; flex: 1; }
+.signed-number-input button { min-width: 48px; }
 .field textarea, .topic-notes textarea { resize: vertical; line-height: 1.5; }
 .field input::placeholder, .field textarea::placeholder, .topic-notes textarea::placeholder { color: #adb4ad; }
 .form-hint { margin: 0 0 12px; color: #899289; font-size: 10px; line-height: 1.6; }
@@ -298,6 +302,7 @@ td strong { color: #34483a; }
 .result-history-row strong { color: #3b4c40; font-size: 11px; }
 .result-history-row span, .result-history-row small { color: #89938a; font-size: 9px; }
 .result-history-actions { display: flex; gap: 10px; flex: 0 0 auto; }
+.result-history-empty { margin: 10px 0 0; color: #89938a; font-size: 10px; }
 .danger-text { color: #a85d56; }
 .add-field-button { justify-self: start; }
 .empty-state { padding: 24px 12px; color: #939c93; font-size: 10px; line-height: 1.65; text-align: center; }
