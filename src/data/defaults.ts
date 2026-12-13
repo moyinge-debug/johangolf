@@ -1,4 +1,4 @@
-import type { LearningTopic, PlanActivity, TestDefinition } from '../types'
+import type { LearningTopic, PlanActivity, TestDefinition, Tournament } from '../types'
 import { newId } from '../lib/id'
 
 const item = (
@@ -59,6 +59,12 @@ export const testDefinitions: TestDefinition[] = [
   { id: 'range-50m', category: 'Wedge / Range', name: '50 meter · carry-skilt', fields: [field('attempts', 'Antall forsøk', 'forsøk')] },
   { id: 'range-100m', category: 'Wedge / Range', name: '100 meter · 20 baller', fields: [field('average', 'Gjennomsnitt avstand', 'm', 'higher')] },
   { id: 'range-driver', category: 'Wedge / Range', name: 'Driver · 30 baller', fields: [field('average', 'Gjennomsnitt avstand', 'm', 'higher')] },
+  { id: 'driver', category: 'Wedge / Range', name: 'Driver', fields: [
+    field('max-club-speed', 'Max Club Speed', 'mph', 'higher'),
+    field('max-ball-speed', 'Max Ball Speed', 'mph', 'higher'),
+    field('max-carry', 'Max Carry', 'm', 'higher'),
+    field('max-total', 'Max Total', 'm', 'higher'),
+  ] },
   { id: 'physical-jump', category: 'Fysisk', name: 'Spenst · stående lengdehopp', fields: [field('distance', 'Lengde', 'cm', 'higher')] },
   { id: 'physical-medball', category: 'Fysisk', name: 'Medisinballkast', fields: [field('distance', 'Kastelengde', 'm', 'higher')] },
 ]
@@ -72,6 +78,25 @@ export const learningDefaults: LearningTopic[] = [
   { id: 'power-feel', category: 'Øvelsesbank', title: 'Kraftfølelse', description: '10 minutter med øvelser for å kjenne kraft og bevegelse.', completed: false },
   { id: 'release', category: 'Øvelsesbank', title: 'Release', description: '10 minutter med release-øvelser med kontrollert tempo.', completed: false },
   { id: 'play', category: 'Øvelsesbank', title: '20 min lek', description: 'Lek med mål, køller og slag. Hold det gøy og utforskende.', completed: false },
+]
+
+export const srixonTour2027: Tournament[] = [
+  { id: 'srixon-2027-grand-opening', name: 'Srixon Grand Opening', date: '2027-04-24', format: 'Srixon Tour', status: 'Planlagt', notes: '24.–26. april 2027' },
+  { id: 'srixon-2027-tour-1', name: 'Srixon Tour 1', date: '2027-05-08', format: 'Srixon Tour', status: 'Planlagt', notes: '8.–9. mai 2027' },
+  { id: 'srixon-2027-tour-2-match', name: 'Srixon Tour 2 Match', date: '2027-05-28', format: 'Srixon Tour', status: 'Planlagt', notes: '28.–30. mai 2027' },
+  { id: 'srixon-2027-nm-junior', name: 'Norgesmesterskapet Junior - Bjaavann Golfklubb (Srixon Tour 3)', date: '2027-06-22', location: 'Bjaavann Golfklubb-Kristiansand', format: 'Srixon Tour', status: 'Planlagt', notes: '22.–24. juni 2027' },
+  { id: 'srixon-2027-tour-4', name: 'Srixon Tour 4', date: '2027-08-11', format: 'Srixon Tour', status: 'Planlagt', notes: '11.–12. august 2027' },
+  { id: 'srixon-2027-tour-5', name: 'Srixon Tour 5', date: '2027-09-04', format: 'Srixon Tour', status: 'Planlagt', notes: '4.–5. september 2027' },
+  { id: 'srixon-2027-tour-6', name: 'Srixon Tour 6', date: '2027-09-25', format: 'Srixon Tour', status: 'Planlagt', notes: '25.–26. september 2027' },
+  { id: 'srixon-2027-grand-finale', name: 'Srixon Grand Finale', date: '2027-10-09', format: 'Srixon Tour', status: 'Planlagt', notes: '9.–11. oktober 2027' },
+]
+
+export const xTour2027: Tournament[] = [
+  { id: 'x-tour-2027-1', name: 'X Tour 1', date: '2027-05-22', format: 'X Tour', status: 'Planlagt', notes: '22.–23. mai 2027 · 3 regioner - 36 hull over 1 eller 2 dager' },
+  { id: 'x-tour-2027-2', name: 'X Tour 2', date: '2027-06-12', format: 'X Tour', status: 'Planlagt', notes: '12.–13. juni 2027 · 3 regioner - 36 hull over 1 eller 2 dager' },
+  { id: 'x-tour-2027-3', name: 'X Tour 3', date: '2027-08-07', format: 'X Tour', status: 'Planlagt', notes: '7.–8. august 2027 · 3 regioner - 36 hull over 1 eller 2 dager' },
+  { id: 'x-tour-2027-4', name: 'X Tour 4', date: '2027-08-28', format: 'X Tour', status: 'Planlagt', notes: '28.–29. august 2027 · 3 regioner - 36 hull over 1 eller 2 dager' },
+  { id: 'x-tour-2027-5', name: 'X Tour 5', date: '2027-09-18', format: 'X Tour', status: 'Planlagt', notes: '18.–19. september 2027 · 3 regioner - 36 hull over 1 eller 2 dager' },
 ]
 
 export const categoryLabels: Record<PlanActivity['category'], string> = {

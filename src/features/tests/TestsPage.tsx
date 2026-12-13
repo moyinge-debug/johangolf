@@ -206,7 +206,7 @@ function ResultModal({
         <Field label="Dato" className="field-full"><input name="date" type="date" required defaultValue={dateKey(new Date())} /></Field>
         {test.fields.map((field) => (
           <Field key={field.id} label={`${field.label} (${field.unit})`}>
-            <input name={field.id} type="number" min="0" step="any" required inputMode="decimal" />
+            <input name={field.id} type="number" step="any" required inputMode="decimal" />
           </Field>
         ))}
         <Field label="Notater" className="field-full"><textarea name="notes" rows={2} placeholder="Hvordan gikk testen?" /></Field>

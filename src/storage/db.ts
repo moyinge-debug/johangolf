@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
-import { learningDefaults, testDefinitions, winterActivities } from '../data/defaults'
+import { learningDefaults, srixonTour2027, testDefinitions, winterActivities, xTour2027 } from '../data/defaults'
 import { newId } from '../lib/id'
 import type {
   LearningTopic,
@@ -60,9 +60,14 @@ export async function initializeDatabase() {
         await db.plans.add(plan)
       }
 
-      if ((await db.tests.count()) === 0) await db.tests.bulkAdd(testDefinitions)
+      if ((await db.tests.count()) === 0) {
+        await db.tests.bulkAdd(testDefinitions)
+      } else {
+        for (const test of testDefinitions) {
+          if (!(await db.tests.get(test.id))) await db.tests.add(test)
+        }
+      }
       if ((await db.topics.count()) === 0) await db.topics.bulkAdd(learningDefaults)
-
       const settings = await db.settings.get('profile')
       if (!settings) {
         await db.settings.add({ id: 'profile', name: 'Johans', level: 'Junior', activePlanId: 'winter' })
@@ -71,6 +76,9 @@ export async function initializeDatabase() {
       }
     },
   )
+  for (const tournament of [...srixonTour2027, ...xTour2027]) {
+    if (!(await db.tournaments.get(tournament.id))) await db.tournaments.add(tournament)
+  }
 }
 
 export function copyActivity(activity: PlanActivity): PlanActivity {

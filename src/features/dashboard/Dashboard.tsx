@@ -39,6 +39,11 @@ export function Dashboard({
   const latestTest = tests?.find((test) => test.id === latestResult?.testId)
   const testField = latestTest?.fields[0]
   const pb = latestTest && testField && results ? bestResult(results, latestTest, testField.id) : undefined
+  const driverTest = tests?.find((test) => test.id === 'driver')
+  const driverRecords = driverTest?.fields.map((field) => ({
+    field,
+    result: results ? bestResult(results, driverTest, field.id) : undefined,
+  })) ?? []
   const averages = roundAverages(rounds ?? [])
 
   return (
@@ -46,7 +51,7 @@ export function Dashboard({
       <div className="dashboard-welcome">
         <div>
           <p className="eyebrow">{new Intl.DateTimeFormat('nb-NO', { weekday: 'long', day: 'numeric', month: 'long' }).format(today)}</p>
-          <h1>Hei, {settings?.name || 'golfspiller'} <span className="wave">👋</span></h1>
+          <h1>Hei Johan! <span className="wave">👋</span></h1>
           <p>Små steg, gode økter og mye spilleglede.</p>
         </div>
         <button className="button button-primary" onClick={() => onLog(undefined, todayDate)}><Plus size={16} /> Loggfør økt</button>
@@ -74,6 +79,20 @@ export function Dashboard({
           <small className="stat-caption">{latestTest?.name ?? 'Dine beste resultater'}</small>
         </div>
       </div>
+
+      {driverTest && (
+        <section className="panel driver-records">
+          <div className="panel-title"><Trophy size={18} /><h2>Personlige rekorder · Driver</h2></div>
+          <div className="driver-record-grid">
+            {driverRecords.map(({ field, result }) => (
+              <div className="driver-record" key={field.id}>
+                <span>{field.label}</span>
+                <strong>{result ? `${result.values[field.id]} ${field.unit}` : '–'}</strong>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <div className="dashboard-grid">
         <section className="panel today-panel">

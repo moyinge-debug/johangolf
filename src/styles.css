@@ -107,6 +107,11 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .stat-card .stat-small { max-width: 100%; overflow: hidden; font-size: 13px; letter-spacing: -.1px; text-overflow: ellipsis; white-space: nowrap; }
 .stat-caption { grid-column: 2; overflow: hidden; margin-top: -1px; color: #a0a69e; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
 .stat-progress { grid-template-rows: auto 1fr; }
+.driver-records { margin-bottom: 17px; }
+.driver-record-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin-top: 13px; }
+.driver-record { display: grid; gap: 6px; padding: 11px; border-radius: 9px; background: #f6f8f5; }
+.driver-record span { color: #89938a; font-size: 9px; }
+.driver-record strong { color: #33483a; font-size: 16px; }
 .progress-track { height: 4px; grid-column: 1 / -1; align-self: end; overflow: hidden; margin-top: 15px; border-radius: 5px; background: #edf1ec; }
 .progress-track span { display: block; height: 100%; border-radius: inherit; background: #66a677; transition: width .25s; }
 .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(260px, .8fr); gap: 15px; }
@@ -173,8 +178,14 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .activity-meta { display: grid; gap: 4px; margin-top: 2px; color: #8a948b; font-size: 8px; }
 .activity-meta span { display: flex; align-items: flex-start; gap: 4px; }
 .activity-meta svg { flex: 0 0 auto; }
+.automatic-activity { grid-template-columns: 18px minmax(0,1fr); border-left-color: #4a8f69; background: #fbfdfb; }
+.automatic-activity.planned { border-left-color: #6e8eb9; background: #fafbfd; }
+.automatic-marker { width: 17px; height: 17px; display: grid; place-items: center; margin-top: 2px; border-radius: 5px; color: #fff; background: #568166; }
+.automatic-activity.planned .automatic-marker { background: #6e8eb9; }
 .log-activity { position: absolute; right: 5px; top: 5px; display: none; width: 23px; height: 23px; place-items: center; border: 0; border-radius: 6px; color: #4d7759; background: #edf5ee; }
 .activity-card:hover .log-activity, .activity-card:focus-within .log-activity { display: grid; }
+.remove-activity { position: absolute; right: 31px; top: 5px; display: none; width: 23px; height: 23px; place-items: center; border: 0; border-radius: 6px; color: #a85d56; background: #f8eeec; }
+.activity-card:hover .remove-activity, .activity-card:focus-within .remove-activity { display: grid; }
 .day-empty { margin: 0; padding: 14px 8px; border: 1px dashed #e2e8e0; border-radius: 8px; color: #a3aaa2; font-size: 9px; line-height: 1.5; }
 .legend-row { display: flex; flex-wrap: wrap; gap: 15px; margin-top: 22px; color: #8c958d; font-size: 9px; }
 .legend-row > span { display: inline-flex; align-items: center; gap: 6px; }
@@ -244,6 +255,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .tournament-info { min-width: 0; flex: 1; display: grid; gap: 4px; }
 .tournament-info > strong { overflow: hidden; color: #394a3e; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 .tournament-info > span, .tournament-info small { display: flex; align-items: center; gap: 4px; color: #8c968d; font-size: 9px; }
+.tournament-actions { display: grid; justify-items: end; gap: 5px; flex: 0 0 auto; }
 .rounds-panel { margin-top: 16px; }
 .table-scroll { overflow-x: auto; margin-top: 13px; }
 table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; }
@@ -334,6 +346,7 @@ td strong { color: #34483a; }
   .dashboard-welcome h1 { font-size: 25px; }
   .dashboard-welcome > .button { min-height: 33px; padding: 0 9px; font-size: 9px; }
   .dashboard-stats { gap: 8px; }
+  .driver-record-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .stat-card { min-height: 95px; grid-template-columns: 29px minmax(0,1fr); gap: 7px; padding: 12px 10px; }
   .stat-icon { width: 28px; height: 28px; }
   .stat-icon svg { width: 16px; }
@@ -345,6 +358,7 @@ td strong { color: #34483a; }
   .day-heading h2 { font-size: 11px; }
   .day-heading span { font-size: 8px; }
   .log-activity { display: grid; }
+  .remove-activity { display: grid; }
   .week-toolbar { align-items: flex-start; }
   .week-switch { flex-wrap: wrap; gap: 4px; }
   .week-switch > span { width: 100%; padding-left: 40px; font-size: 9px; }

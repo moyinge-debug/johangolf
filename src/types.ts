@@ -76,6 +76,11 @@ export type Tournament = {
   location?: string
   format?: string
   status: 'Planlagt' | 'Påmeldt' | 'Fullført'
+  placement?: string
+  roundScores?: number[]
+  finalScore?: number
+  scoreToPar?: number
+  orderOfMeritPoints?: number
   notes?: string
 }
 

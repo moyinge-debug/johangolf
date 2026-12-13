@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowLeft, ArrowRight, Check, Clock3, MapPin, Plus, Trash2 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CalendarDays, Check, Clock3, MapPin, Plus, Trash2 } from 'lucide-react'
 import { Field, Modal } from '../../components/Modal'
 import { categoryLabels } from '../../data/defaults'
 import { dateForDay, formatDate, weekdays, weekLabel } from '../../lib/dates'
@@ -26,6 +26,19 @@ export function TrainingPage({ onLog }: TrainingPageProps) {
   )
   const logs = useLiveQuery(
     () => db.logs.where('date').between(dateForDay(0, weekOffset), dateForDay(6, weekOffset), true, true).toArray(),
+    [weekOffset],
+  )
+  const testResults = useLiveQuery(
+    () => db.testResults.where('date').between(dateForDay(0, weekOffset), dateForDay(6, weekOffset), true, true).toArray(),
+    [weekOffset],
+  )
+  const tests = useLiveQuery(() => db.tests.toArray(), [])
+  const tournaments = useLiveQuery(
+    () => db.tournaments.where('date').between(dateForDay(0, weekOffset), dateForDay(6, weekOffset), true, true).toArray(),
+    [weekOffset],
+  )
+  const rounds = useLiveQuery(
+    () => db.rounds.where('date').between(dateForDay(0, weekOffset), dateForDay(6, weekOffset), true, true).toArray(),
     [weekOffset],
   )
 
@@ -69,6 +82,8 @@ export function TrainingPage({ onLog }: TrainingPageProps) {
       activities: activePlan.activities.filter((item) => item.id !== activity.id),
     })
     await db.completions.where('activityId').equals(activity.id).delete()
+    const linkedLogs = await db.logs.where('activityId').equals(activity.id).toArray()
+    await Promise.all(linkedLogs.map((log) => db.logs.update(log.id, { activityId: undefined })))
     setEditing(null)
   }
 
@@ -129,6 +144,32 @@ export function TrainingPage({ onLog }: TrainingPageProps) {
           const activities = weekActivities
             .filter((activity) => activity.day === dayIndex)
             .sort((a, b) => categoryOrder.indexOf(a.category) - categoryOrder.indexOf(b.category))
+          const automaticActivities = [
+            ...(testResults ?? [])
+              .filter((result) => result.date === date)
+              .map((result) => ({
+                id: `test-${result.id}`,
+                title: tests?.find((test) => test.id === result.testId)?.name ?? 'Utført test',
+                details: 'Test gjennomført',
+                kind: 'completed' as const,
+              })),
+            ...(tournaments ?? [])
+              .filter((tournament) => tournament.date === date)
+              .map((tournament) => ({
+                id: `tournament-${tournament.id}`,
+                title: tournament.name,
+                details: tournament.status === 'Fullført' ? 'Turnering fullført' : `Turnering · ${tournament.status}`,
+                kind: tournament.status === 'Fullført' ? 'completed' as const : 'planned' as const,
+              })),
+            ...(rounds ?? [])
+              .filter((round) => round.date === date)
+              .map((round) => ({
+                id: `round-${round.id}`,
+                title: round.course,
+                details: `Runde · ${round.score}${round.par ? ` slag (${round.score - round.par >= 0 ? '+' : ''}${round.score - round.par} mot par)` : ''}`,
+                kind: 'completed' as const,
+              })),
+          ]
           return (
             <article className="day-column" key={day}>
               <div className="day-heading">
@@ -161,10 +202,28 @@ export function TrainingPage({ onLog }: TrainingPageProps) {
                       <button className="log-activity" title="Loggfør økt" aria-label={`Loggfør ${activity.title}`} onClick={() => onLog(activity, date)}>
                         <Plus size={15} />
                       </button>
+                      <button
+                        className="remove-activity"
+                        title="Fjern økt"
+                        aria-label={`Fjern ${activity.title} fra ukeplanen`}
+                        onClick={() => void removeActivity(activity)}
+                      >
+                        <Trash2 size={14} />
+                      </button>
                     </div>
                   )
                 })}
-                {activities.length === 0 && <p className="day-empty">Hviledag eller fri planlegging.</p>}
+                {automaticActivities.map((activity) => (
+                  <div className={`activity-card automatic-activity ${activity.kind}`} key={activity.id}>
+                    <span className="automatic-marker">{activity.kind === 'completed' ? <Check size={14} /> : <CalendarDays size={14} />}</span>
+                    <div className="activity-main">
+                      <span className="category-name">{activity.kind === 'completed' ? 'Utført aktivitet' : 'Planlagt aktivitet'}</span>
+                      <strong>{activity.title}</strong>
+                      <span className="activity-details">{activity.details}</span>
+                    </div>
+                  </div>
+                ))}
+                {activities.length === 0 && automaticActivities.length === 0 && <p className="day-empty">Hviledag eller fri planlegging.</p>}
               </div>
             </article>
           )

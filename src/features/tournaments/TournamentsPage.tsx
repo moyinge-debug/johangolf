@@ -11,6 +11,7 @@ import type { Round, Tournament } from '../../types'
 export function TournamentsPage() {
   const [showTournamentForm, setShowTournamentForm] = useState(false)
   const [roundTournament, setRoundTournament] = useState<Tournament | 'standalone' | null>(null)
+  const [resultTournament, setResultTournament] = useState<Tournament | null>(null)
   const tournaments = useLiveQuery(() => db.tournaments.orderBy('date').toArray(), [])
   const rounds = useLiveQuery(() => db.rounds.orderBy('date').reverse().toArray(), [])
   const today = dateKey(new Date())
@@ -58,6 +59,33 @@ export function TournamentsPage() {
     setRoundTournament(null)
   }
 
+  async function saveTournamentResult(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!resultTournament) return
+
+    const data = new FormData(event.currentTarget)
+    const optionalNumber = (name: string) => {
+      const value = String(data.get(name) ?? '').trim()
+      return value ? Number(value) : undefined
+    }
+    const roundScores = String(data.get('roundScores') ?? '')
+      .split(',')
+      .map((value) => value.trim())
+      .filter(Boolean)
+      .map((value) => Number(value))
+
+    await db.tournaments.update(resultTournament.id, {
+      status: 'Fullført',
+      placement: String(data.get('placement') ?? '').trim() || undefined,
+      roundScores: roundScores.length && roundScores.every(Number.isFinite) ? roundScores : undefined,
+      finalScore: optionalNumber('finalScore'),
+      scoreToPar: optionalNumber('scoreToPar'),
+      orderOfMeritPoints: optionalNumber('orderOfMeritPoints'),
+      notes: String(data.get('notes') ?? '').trim() || undefined,
+    })
+    setResultTournament(null)
+  }
+
   return (
     <section className="page-section">
       <div className="page-heading">
@@ -77,7 +105,7 @@ export function TournamentsPage() {
           <div className="panel-title"><CalendarDays size={18} /><h2>Kommende</h2></div>
           {upcoming.length ? <div className="tournament-list">
             {upcoming.map((tournament) => (
-              <TournamentCard key={tournament.id} tournament={tournament} onAddRound={() => setRoundTournament(tournament)} />
+              <TournamentCard key={tournament.id} tournament={tournament} onAddRound={() => setRoundTournament(tournament)} onAddResult={() => setResultTournament(tournament)} />
             ))}
           </div> : <EmptyState>Ingen turneringer planlagt ennå. Legg inn en dato du gleder deg til.</EmptyState>}
         </section>
@@ -85,7 +113,7 @@ export function TournamentsPage() {
           <div className="panel-title"><Trophy size={18} /><h2>Tidligere</h2></div>
           {past.length ? <div className="tournament-list">
             {past.map((tournament) => (
-              <TournamentCard key={tournament.id} tournament={tournament} onAddRound={() => setRoundTournament(tournament)} />
+              <TournamentCard key={tournament.id} tournament={tournament} onAddRound={() => setRoundTournament(tournament)} onAddResult={() => setResultTournament(tournament)} />
             ))}
           </div> : <EmptyState>Tidligere turneringer dukker opp her.</EmptyState>}
         </section>
@@ -123,11 +151,18 @@ export function TournamentsPage() {
         </Modal>
       )}
       {roundTournament && <RoundModal tournament={roundTournament === 'standalone' ? undefined : roundTournament} onClose={() => setRoundTournament(null)} onSubmit={(event) => void addRound(event)} />}
+      {resultTournament && (
+        <TournamentResultModal
+          tournament={resultTournament}
+          onClose={() => setResultTournament(null)}
+          onSubmit={(event) => void saveTournamentResult(event)}
+        />
+      )}
     </section>
   )
 }
 
-function TournamentCard({ tournament, onAddRound }: { tournament: Tournament; onAddRound: () => void }) {
+function TournamentCard({ tournament, onAddRound, onAddResult }: { tournament: Tournament; onAddRound: () => void; onAddResult: () => void }) {
   const rounds = useLiveQuery(() => db.rounds.where('tournamentId').equals(tournament.id).toArray(), [tournament.id])
   return (
     <article className="tournament-card">
@@ -137,9 +172,44 @@ function TournamentCard({ tournament, onAddRound }: { tournament: Tournament; on
         <span>{tournament.format || 'Format ikke angitt'} · {tournament.status}</span>
         {tournament.location && <small><MapPin size={12} />{tournament.location}</small>}
         {!!rounds?.length && <small>{rounds.length} {rounds.length === 1 ? 'runde' : 'runder'} registrert</small>}
+        {tournament.placement && <small>Plassering: {tournament.placement}</small>}
+        {tournament.finalScore !== undefined && (
+          <small>
+            Totalscore: {tournament.finalScore}
+            {tournament.scoreToPar !== undefined && ` (${tournament.scoreToPar >= 0 ? '+' : ''}${tournament.scoreToPar} mot par)`}
+          </small>
+        )}
+        {tournament.orderOfMeritPoints !== undefined && <small>Order of Merit: {tournament.orderOfMeritPoints} poeng</small>}
+        {tournament.roundScores?.length && <small>Runder: {tournament.roundScores.join(', ')}</small>}
       </div>
-      <button className="button button-small button-outline" onClick={onAddRound}>Legg til runde</button>
+      <div className="tournament-actions">
+        <button className="button button-small button-outline" onClick={onAddRound}>Legg til runde</button>
+        <button className="text-button" onClick={onAddResult}>{tournament.placement ? 'Rediger resultat' : 'Legg til resultat'}</button>
+      </div>
     </article>
+  )
+}
+
+function TournamentResultModal({
+  tournament,
+  onClose,
+  onSubmit,
+}: {
+  tournament: Tournament
+  onClose: () => void
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void
+}) {
+  return (
+    <Modal title={`Legg inn resultat · ${tournament.name}`} onClose={onClose} onSubmit={onSubmit}>
+      <div className="form-grid">
+        <Field label="Plassering"><input name="placement" placeholder="T3, 12 eller 1" defaultValue={tournament.placement ?? ''} /></Field>
+        <Field label="Order of Merit-poeng"><input name="orderOfMeritPoints" type="number" step="any" inputMode="decimal" defaultValue={tournament.orderOfMeritPoints ?? ''} /></Field>
+        <Field label="Runderesultat"><input name="roundScores" placeholder="72, 69, 70, 68" defaultValue={tournament.roundScores?.join(', ') ?? ''} /></Field>
+        <Field label="Totalscore"><input name="finalScore" type="number" step="1" inputMode="decimal" defaultValue={tournament.finalScore ?? ''} /></Field>
+        <Field label="Score mot par"><input name="scoreToPar" type="number" step="1" inputMode="decimal" defaultValue={tournament.scoreToPar ?? ''} /></Field>
+        <Field label="Notater" className="field-full"><textarea name="notes" rows={2} defaultValue={tournament.notes ?? ''} /></Field>
+      </div>
+    </Modal>
   )
 }
 
@@ -157,7 +227,7 @@ function RoundModal({
       <div className="form-grid">
         <Field label="Dato"><input name="date" type="date" required defaultValue={tournament?.date ?? dateKey(new Date())} /></Field>
         <Field label="Bane"><input name="course" required defaultValue={tournament?.location ?? ''} /></Field>
-        <Field label="Totalscore"><input name="score" type="number" min="1" required /></Field>
+        <Field label="Totalscore"><input name="score" type="number" step="1" required inputMode="decimal" /></Field>
         <Field label="Banens par"><input name="par" type="number" min="1" required defaultValue="72" /></Field>
         <Field label="Fairways truffet"><input name="fairwaysHit" type="number" min="0" max="18" /></Field>
         <Field label="Mulige fairways"><input name="fairwaysTotal" type="number" min="0" max="18" /></Field>
