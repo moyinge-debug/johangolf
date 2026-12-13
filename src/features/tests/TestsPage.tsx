@@ -16,12 +16,13 @@ import { dateKey, formatDate } from '../../lib/dates'
 import { newId } from '../../lib/id'
 import { bestResult } from '../../lib/statistics'
 import { db } from '../../storage/db'
-import type { TestCategory, TestDefinition, TestField } from '../../types'
+import type { TestCategory, TestDefinition, TestField, TestResult } from '../../types'
 
 const categories: TestCategory[] = ['Putting', 'Chip & Putt', 'Wedge / Range', 'Fysisk']
 
 export function TestsPage() {
   const [resultTest, setResultTest] = useState<TestDefinition | null>(null)
+  const [editingResult, setEditingResult] = useState<TestResult | null>(null)
   const [editingTest, setEditingTest] = useState<TestDefinition | 'new' | null>(null)
   const [selected, setSelected] = useState('')
   const [selectedField, setSelectedField] = useState('')
@@ -59,6 +60,32 @@ export function TestsPage() {
       notes: String(formData.get('notes') ?? '').trim() || undefined,
     })
     setResultTest(null)
+  }
+
+  async function updateResult(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!editingResult) return
+    const test = tests?.find((item) => item.id === editingResult.testId)
+    if (!test) return
+    const formData = new FormData(event.currentTarget)
+    const values: Record<string, number> = {}
+    for (const field of test.fields) {
+      const value = Number(formData.get(field.id))
+      if (!Number.isFinite(value)) return
+      values[field.id] = value
+    }
+    await db.testResults.update(editingResult.id, {
+      date: String(formData.get('date')),
+      values,
+      notes: String(formData.get('notes') ?? '').trim() || undefined,
+    })
+    setEditingResult(null)
+  }
+
+  async function removeResult(result: TestResult) {
+    if (!window.confirm('Slette dette testresultatet?')) return
+    await db.testResults.delete(result.id)
+    setEditingResult(null)
   }
 
   async function saveTest(test: TestDefinition) {
@@ -141,6 +168,33 @@ export function TestsPage() {
         </div>
       </div>
 
+      {currentTest && (
+        <section className="panel result-history">
+          <div className="panel-heading">
+            <div className="panel-title"><Trophy size={18} /><h2>Registrerte resultater · {currentTest.name}</h2></div>
+          </div>
+          {results?.filter((result) => result.testId === currentTest.id).length ? (
+            <div className="result-history-list">
+              {results?.filter((result) => result.testId === currentTest.id)
+                .sort((a, b) => b.date.localeCompare(a.date))
+                .map((result) => (
+                  <div className="result-history-row" key={result.id}>
+                    <div>
+                      <strong>{formatDate(result.date)}</strong>
+                      <span>{currentTest.fields.map((field) => `${result.values[field.id] ?? '–'} ${field.unit}`).join(' / ')}</span>
+                      {result.notes && <small>{result.notes}</small>}
+                    </div>
+                    <div className="result-history-actions">
+                      <button className="text-button" onClick={() => setEditingResult(result)}>Rediger</button>
+                      <button className="text-button danger-text" onClick={() => void removeResult(result)}>Slett</button>
+                    </div>
+                  </div>
+                ))}
+            </div>
+          ) : <EmptyState>Ingen registrerte resultater for denne testen.</EmptyState>}
+        </section>
+      )}
+
       <div className="section-title-row">
         <div><h2>Testbibliotek</h2><p className="muted">Velg en test for å registrere resultat.</p></div>
       </div>
@@ -179,6 +233,17 @@ export function TestsPage() {
       </div>
 
       {resultTest && <ResultModal test={resultTest} onClose={() => setResultTest(null)} onSubmit={(event) => void saveResult(event)} />}
+      {editingResult && (
+        <ResultModal
+          test={tests?.find((test) => test.id === editingResult.testId) ?? currentTest}
+          result={editingResult}
+          title="Rediger testresultat"
+          submitLabel="Lagre endringer"
+          onClose={() => setEditingResult(null)}
+          onSubmit={(event) => void updateResult(event)}
+          onDelete={() => void removeResult(editingResult)}
+        />
+      )}
       {editingTest !== null && (
         <TestEditor
           test={editingTest === 'new' ? undefined : editingTest}
@@ -193,23 +258,38 @@ export function TestsPage() {
 
 function ResultModal({
   test,
+  result,
+  title,
+  submitLabel,
   onClose,
   onSubmit,
+  onDelete,
 }: {
-  test: TestDefinition
+  test?: TestDefinition
+  result?: TestResult
+  title?: string
+  submitLabel?: string
   onClose: () => void
   onSubmit: (event: FormEvent<HTMLFormElement>) => void
+  onDelete?: () => void
 }) {
+  if (!test) return null
   return (
-    <Modal title={`Registrer · ${test.name}`} onClose={onClose} onSubmit={onSubmit}>
+    <Modal
+      title={title ?? `Registrer · ${test.name}`}
+      onClose={onClose}
+      onSubmit={onSubmit}
+      submitLabel={submitLabel ?? 'Lagre'}
+      extraActions={onDelete && <button type="button" className="button button-danger" onClick={onDelete}>Slett resultat</button>}
+    >
       <div className="form-grid">
-        <Field label="Dato" className="field-full"><input name="date" type="date" required defaultValue={dateKey(new Date())} /></Field>
+        <Field label="Dato" className="field-full"><input name="date" type="date" required defaultValue={result?.date ?? dateKey(new Date())} /></Field>
         {test.fields.map((field) => (
           <Field key={field.id} label={`${field.label} (${field.unit})`}>
-            <input name={field.id} type="number" step="any" required inputMode="decimal" />
+            <input name={field.id} type="number" step="any" required inputMode="decimal" defaultValue={result?.values[field.id] ?? ''} />
           </Field>
         ))}
-        <Field label="Notater" className="field-full"><textarea name="notes" rows={2} placeholder="Hvordan gikk testen?" /></Field>
+        <Field label="Notater" className="field-full"><textarea name="notes" rows={2} placeholder="Hvordan gikk testen?" defaultValue={result?.notes ?? ''} /></Field>
       </div>
     </Modal>
   )
