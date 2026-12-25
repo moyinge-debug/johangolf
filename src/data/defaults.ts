@@ -99,6 +99,25 @@ export const xTour2027: Tournament[] = [
   { id: 'x-tour-2027-5', name: 'X Tour 5', date: '2027-09-18', format: 'X Tour', status: 'Planlagt', notes: '18.–19. september 2027 · 3 regioner - 36 hull over 1 eller 2 dager' },
 ]
 
+export const olyoJuniorTourSør2027: Tournament[] = [
+  { id: 'olyo-2027-05-01', name: 'Olyo Juniortour Sør - Tønsberg GK', date: '2027-05-01', format: 'Olyo JuniorTour Sør', status: 'Planlagt' },
+  { id: 'olyo-2027-05-08', name: 'Olyo Juniortour Sør - Arendal & Omegn GK', date: '2027-05-08', format: 'Olyo JuniorTour Sør', status: 'Planlagt' },
+  { id: 'olyo-2027-05-09', name: 'Olyo Juniortour Sør - Kvalifisering 1 - Bjaavann GK', date: '2027-05-09', format: 'Olyo JuniorTour Sør', status: 'Planlagt' },
+  { id: 'olyo-2027-05-30', name: 'Olyo Juniortour Sør - Kvalifisering 2 - Borre GK', date: '2027-05-30', format: 'Olyo JuniorTour Sør', status: 'Planlagt' },
+  { id: 'olyo-2027-06-05', name: 'Olyo Juniortour Sør - Grimstad GK', date: '2027-06-05', format: 'Olyo JuniorTour Sør', status: 'Planlagt' },
+  { id: 'olyo-2027-06-06', name: 'Olyo Juniortour Sør - Kristiansand GK', date: '2027-06-06', format: 'Olyo JuniorTour Sør', status: 'Planlagt' },
+  { id: 'olyo-2027-06-19', name: 'Olyo Juniortour Sør - Vestfold GK', date: '2027-06-19', format: 'Olyo JuniorTour Sør', status: 'Planlagt' },
+  { id: 'olyo-2027-06-20', name: 'Olyo Juniortour Sør - Nørsjø GK', date: '2027-06-20', format: 'Olyo JuniorTour Sør', status: 'Planlagt' },
+  { id: 'olyo-2027-06-26', name: 'Olyo Juniortour Sør - Kvalifisering 3 - Grenland & Omegn GK', date: '2027-06-26', format: 'Olyo JuniorTour Sør', status: 'Planlagt' },
+  { id: 'olyo-2027-06-27', name: 'Olyo Juniortour Sør - Bamble GK', date: '2027-06-27', format: 'Olyo JuniorTour Sør', status: 'Planlagt' },
+  { id: 'olyo-2027-07-25', name: 'Olyo Juniortour Sør - Hof GK', date: '2027-07-25', format: 'Olyo JuniorTour Sør', status: 'Planlagt' },
+  { id: 'olyo-2027-08-15', name: 'Olyo Juniortour Sør - Kvalifisering 4 - Nøtterøy GK', date: '2027-08-15', format: 'Olyo JuniorTour Sør', status: 'Planlagt' },
+  { id: 'olyo-2027-09-05', name: 'Olyo Juniortour Sør - Kvalifisering 5 - Larvik GK', date: '2027-09-05', format: 'Olyo JuniorTour Sør', status: 'Planlagt' },
+  { id: 'olyo-2027-09-11', name: 'Olyo Juniortour Sør - Tjøme GK', date: '2027-09-11', format: 'Olyo JuniorTour Sør', status: 'Planlagt' },
+  { id: 'olyo-2027-09-12', name: 'Olyo Juniortour Sør - Bamble GK', date: '2027-09-12', format: 'Olyo JuniorTour Sør', status: 'Planlagt' },
+  { id: 'olyo-2027-10-02', name: 'Olyo Juniortour Sør - Sandefjord GK', date: '2027-10-02', format: 'Olyo JuniorTour Sør', status: 'Planlagt' },
+]
+
 export const categoryLabels: Record<PlanActivity['category'], string> = {
   organized: 'Organisert trening',
   morning: 'Morgen',

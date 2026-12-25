@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
-import { learningDefaults, srixonTour2027, testDefinitions, winterActivities, xTour2027 } from '../data/defaults'
+import { learningDefaults, olyoJuniorTourSør2027, srixonTour2027, testDefinitions, winterActivities, xTour2027 } from '../data/defaults'
 import { newId } from '../lib/id'
 import type {
   LearningTopic,
@@ -76,7 +76,7 @@ export async function initializeDatabase() {
       }
     },
   )
-  for (const tournament of [...srixonTour2027, ...xTour2027]) {
+  for (const tournament of [...srixonTour2027, ...xTour2027, ...olyoJuniorTourSør2027]) {
     if (!(await db.tournaments.get(tournament.id))) await db.tournaments.add(tournament)
   }
 }
